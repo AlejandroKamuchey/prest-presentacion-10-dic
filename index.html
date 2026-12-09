@@ -233,6 +233,21 @@ h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin
 .cuenta3 .fl.tot b,.cuenta3 .fl.tot .im{color:var(--tinta3);font-weight:500}
 .cuenta3 .fl.tot .im{font-size:34px}
 .cuenta3 .im small{font-size:24px;color:var(--tinta3);font-weight:500}
+.garan{display:flex;align-items:center;gap:16px;margin-top:30px;font-size:28px;color:var(--tinta2)}
+.garan svg{flex:none}
+.garan b{color:var(--tinta);font-weight:650}
+/* Cierre: siguiente paso */
+.sigue{flex:1;display:flex;flex-direction:column;justify-content:center;width:1000px}
+.sigue .logo{width:200px;display:block;margin-bottom:52px}
+.sigue .etq{font:600 26px/1 var(--sello);letter-spacing:.14em;text-transform:uppercase;color:var(--verde)}
+.sigue h2{font-size:96px;line-height:1;letter-spacing:-.045em;font-weight:800;margin-top:22px}
+.sigue .lema{font-size:30px;color:var(--tinta2);margin:22px 0 0}
+.necesita{margin-top:44px;padding:8px 40px;background:#fff;border:1px solid var(--regla);border-radius:22px;width:900px;
+  box-shadow:0 1px 0 rgba(24,32,45,.03),0 26px 56px -36px rgba(24,32,45,.32)}
+.necesita .fl{display:flex;align-items:center;gap:26px;padding:22px 0;border-top:1px solid #e8ebf0;font-size:32px;font-weight:600;letter-spacing:-.01em}
+.necesita .fl:first-child{border-top:0}
+.necesita .fl i{flex:none;width:46px;height:46px;border-radius:50%;background:var(--verdeP);color:var(--verde);font:700 24px/46px var(--sello);font-style:normal;text-align:center}
+.necesita .fl span{display:block;font-size:24px;font-weight:400;color:var(--tinta3);margin-top:4px}
 .linea{position:relative;width:1560px;margin-top:250px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .linea .seg{--z:20px;height:70px;border-radius:14px;display:flex;align-items:center;padding:0 26px;font-size:26px;font-weight:700;color:var(--tinta2);background:#e6e9ef}
 .linea .seg.ok{background:var(--verdeP);color:var(--verde)}
@@ -441,7 +456,8 @@ h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin
 #g-per .grande{left:1064px;top:300px;font-size:176px;white-space:nowrap}
 #g-per .sub{left:1072px;top:484px;font-size:36px;line-height:1.3;color:var(--tinta2);width:700px}
 #g-per .sub b{color:var(--tinta)}
-#g-per .mas{left:1072px;top:660px;width:700px;padding:28px 34px;background:#fff;border:1px solid var(--regla);border-radius:22px;
+#g-per .sub .eur{display:inline-block;margin-top:20px;padding:8px 20px;border-radius:999px;background:var(--verdeP);color:var(--verde);font-size:28px;font-weight:600}
+#g-per .mas{left:1072px;top:690px;width:700px;padding:28px 34px;background:#fff;border:1px solid var(--regla);border-radius:22px;
   box-shadow:0 1px 0 rgba(24,32,45,.04),0 30px 60px -34px rgba(24,32,45,.38);display:flex;align-items:center;gap:24px}
 #g-per .mas b{font-size:92px;line-height:.85;color:var(--verde);letter-spacing:-.04em;font-weight:780}
 #g-per .mas .ic{display:flex;gap:8px;align-items:flex-end}
@@ -530,13 +546,13 @@ h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin
 </section>
 
 <!-- 6 · Resultados -->
-<section data-obra="oculto" class="lam d3" id="l-per" data-notas="Escenario prudente: el sistema quita la mitad del papeleo, de 60 a 30 h a la semana. Lo mediremos juntos, antes y después.|1.320 h: 30 h × 44 semanas (las 44 son un supuesto nuestro). Una persona a jornada completa: 36 × 44 = 1.584 h; 1.320 es el 83 %.|+2 obras al año como mínimo: una reforma integral pide unas 150 h de oficina (10 h a la semana durante 3,5–4 meses). Con 1.320 h darían para bastantes más; decimos 2 para quedarnos cortos. Es tiempo para llevarlas, no obra vendida, y cada obra de más es margen.|Cerrar: «Igor pedía 2 días a la semana para buscar obra. Esto se los devuelve.»|Se puede girar arrastrando con el ratón.">
+<section data-obra="oculto" class="lam d3" id="l-per" data-notas="Escenario prudente: el sistema quita la mitad del papeleo, de 60 a 30 h a la semana. Lo mediremos juntos, antes y después.|1.320 h: 30 h × 44 semanas (las 44 son un supuesto nuestro). Una persona a jornada completa: 36 × 44 = 1.584 h; 1.320 es el 83 %.|33.000 €: 1.320 h × 25 €/h. Aquí solo se nombra; la cuenta entera sale después del precio.|+2 obras al año como mínimo: una reforma integral pide unas 150 h de oficina (10 h a la semana durante 3,5–4 meses). Con 1.320 h darían para bastantes más; decimos 2 para quedarnos cortos. Es tiempo para llevarlas, no obra vendida, y cada obra de más es margen.|Cerrar: «Igor pedía 2 días a la semana para buscar obra. Esto se los devuelve.»|Se puede girar arrastrando con el ratón.">
  <div class="g3" id="g-per"><canvas></canvas><div class="ov3">
   <div class="ov marca" id="e-m100" style="color:#9aa3b0;opacity:0"><span>100 %<small>una persona</small></span></div>
   <div class="ov marca" id="e-m" style="color:var(--verde);opacity:0"><span id="e-pc">0 %</span></div>
   <div class="ov etq e" style="--i:1">Al año, con el sistema</div>
   <div class="ov grande num" id="e-n" style="opacity:0">1.320 h</div>
-  <div class="ov sub" id="e-sub" style="opacity:0">que dejan de ir al papeleo. <b>El 83 % del trabajo de una persona.</b></div>
+  <div class="ov sub" id="e-sub" style="opacity:0">que dejan de ir al papeleo. <b>El 83 % del trabajo de una persona.</b><br><span class="eur">Unos 33.000 € al año en horas que ya pagáis</span></div>
   <div class="ov mas" id="e-mas" style="opacity:0"><b>+2</b><div class="ic"><svg class="ob" style="--k:0" viewBox="0 0 60 80" width="46" aria-hidden="true"><rect x="6" y="10" width="48" height="68" rx="3" fill="#36862d"/><g fill="#fff"><rect x="14" y="18" width="10" height="9" rx="1"/><rect x="36" y="18" width="10" height="9" rx="1"/><rect x="14" y="33" width="10" height="9" rx="1"/><rect x="36" y="33" width="10" height="9" rx="1"/><rect x="14" y="48" width="10" height="9" rx="1"/><rect x="36" y="48" width="10" height="9" rx="1"/><rect x="24" y="62" width="12" height="16"/></g></svg><svg class="ob" style="--k:1" viewBox="0 0 60 80" width="46" aria-hidden="true"><rect x="6" y="10" width="48" height="68" rx="3" fill="#36862d"/><g fill="#fff"><rect x="14" y="18" width="10" height="9" rx="1"/><rect x="36" y="18" width="10" height="9" rx="1"/><rect x="14" y="33" width="10" height="9" rx="1"/><rect x="36" y="33" width="10" height="9" rx="1"/><rect x="14" y="48" width="10" height="9" rx="1"/><rect x="36" y="48" width="10" height="9" rx="1"/><rect x="24" y="62" width="12" height="16"/></g></svg></div><div class="tx"><strong>obras más al año, como mínimo</strong>con el tiempo que recuperáis</div></div>
  </div></div>
  <div class="capa"></div>
@@ -566,7 +582,7 @@ h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin
 </section>
 
 <!-- 8 · Precio -->
-<section data-obra="oculto" class="lam" data-notas="Antes de esta lámina, preguntar: «¿Qué haríais con 30 horas más a la semana?». Dejar que respondan.|«Haceos un regalo a vosotros mismos esta Navidad. Desde enero, cada uno a lo suyo: los arquitectos, a llevar y seguir la obra; los comerciales, a buscar oportunidades; quien lleva los números, a analizarlos y decidir, no a teclear.»|Decir el precio entero y callar: «2.100 euros más IVA, en dos pagos. Precio cerrado.»|Los dos pagos como garantía: «El segundo, solo cuando termine la prueba y lo hayáis visto funcionar.»|Si preguntan: el primer año sale a unos 1,6 € por cada hora que recuperáis (2.100 / 1.320). Las herramientas (20–52 € al mes) van a vuestro nombre; decirlo en voz alta, sin esconderlo.|Si piden rebaja: no se toca el precio, se quita alcance. Pasar enseguida a la siguiente lámina.">
+<section data-obra="oculto" class="lam" data-notas="Antes de esta lámina, preguntar: «¿Qué haríais con 30 horas más a la semana?». Dejar que respondan.|«Haceos un regalo a vosotros mismos esta Navidad. Desde enero, cada uno a lo suyo: los arquitectos, a llevar y seguir la obra; los comerciales, a buscar oportunidades; quien lleva los números, a analizarlos y decidir, no a teclear.»|Decir el precio entero y callar: «2.100 euros más IVA, en dos pagos. Precio cerrado.»|La garantía, en voz alta: «Si la prueba no os funciona, no pagáis el segundo. El riesgo lo corremos nosotros.»|Si preguntan: el primer año sale a unos 1,6 € por cada hora que recuperáis (2.100 / 1.320). Las herramientas (20–52 € al mes) van a vuestro nombre; decirlo en voz alta, sin esconderlo.|Si piden rebaja: no se toca el precio, se quita alcance. Pasar enseguida a la siguiente lámina.">
  <div class="capa">
   <div class="precio3">
    <div class="etq e" style="--i:1">Precio cerrado</div>
@@ -577,6 +593,7 @@ h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin
     <div class="fl"><div><b>Al terminar la prueba</b><span>Solo cuando lo hayáis visto funcionar</span></div><div class="im">1.050 €</div></div>
     <div class="fl tot"><div><b>Total</b><span>Sin más pagos a nosotros</span></div><div class="im">2.100 € <small>+ IVA</small></div></div>
    </div>
+   <div class="garan e" style="--i:5"><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 2 31 7v10c0 9-6 15-14 19C9 32 3 26 3 17V7z" fill="none" stroke="#36862d" stroke-width="2.6" stroke-linejoin="round"/><path d="m11 18 4.5 4.5L24 14" fill="none" stroke="#36862d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Garantía:</b> si la prueba no os funciona, no pagáis el segundo.</div></div>
   </div>
  </div>
 </section>
@@ -595,11 +612,19 @@ h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin
 </section>
 
 <!-- 10 · Cierre -->
-<section class="lam" data-notas="Cerrar aquí. Callarse y dejar que respondan.|Para arrancar: fecha (semana del 14 de diciembre), persona de contacto, lectura de compras@ y del Excel de pagos, pedidos abiertos y una hora con el informático.">
+<section class="lam" data-notas="Resumen en tres frases y preguntar: «¿Qué obra cogemos para la prueba del 14?». Callarse y dejar que respondan.|Si dicen que sí: apuntar delante de ellos quién es el contacto y cuándo dan los accesos.|Los accesos son solo de lectura: no tocamos nada.">
  <div class="capa">
-  <div class="fin">
-   <img class="e" style="--i:1;--z:20px" src="Marca/logo-prest.png" alt="Prest">
-   <div class="nombre e" style="--i:2;--z:10px">Sistema Prest</div>
+  <div class="sigue">
+   <img class="logo e" style="--i:0" src="Marca/logo-prest.png" alt="Prest">
+   <div class="etq e" style="--i:1">Siguiente paso</div>
+   <h2 class="e" style="--i:2;--z:20px">Empezamos el 14<br>de diciembre</h2>
+   <p class="lema e" style="--i:3">Para arrancar la prueba solo necesitamos cuatro cosas:</p>
+   <div class="necesita e" style="--i:4;--z:20px">
+    <div class="fl"><i>1</i><div>Una persona de contacto</div></div>
+    <div class="fl"><i>2</i><div>Acceso a compras@ y al Excel de pagos<span>Solo para leer: no tocamos nada</span></div></div>
+    <div class="fl"><i>3</i><div>Los pedidos abiertos</div></div>
+    <div class="fl"><i>4</i><div>Una hora con vuestro informático</div></div>
+   </div>
   </div>
  </div>
 </section>
