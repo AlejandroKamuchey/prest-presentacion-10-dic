@@ -218,14 +218,21 @@ h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin
 .precio2 .gr{font-size:150px;letter-spacing:-.05em;margin-top:18px;line-height:1}
 .precio2 .gr .eur{font-size:96px;font-weight:500}
 .precio2 .gr small{font-size:44px;color:var(--tinta3);font-weight:600;margin-left:24px}
-.precio2 .etq span{letter-spacing:.04em}
-.pagos{display:grid;grid-template-columns:repeat(2,640px);gap:32px;margin-top:44px}
-.pg{padding:44px 48px 46px;background:#fff;border:1px solid var(--regla);border-radius:24px;
-  box-shadow:0 1px 0 rgba(24,32,45,.04),0 34px 64px -36px rgba(24,32,45,.4)}
-.pg .cu{font:600 26px/1 var(--sello);letter-spacing:.1em;text-transform:uppercase;color:var(--tinta3)}
-.pg .gr{font-size:168px;font-weight:800;letter-spacing:-.055em;line-height:.9;margin-top:24px;color:var(--verde);white-space:nowrap}
-.pg .cuando2{font-size:30px;font-weight:600;margin-top:22px;color:var(--tinta)}
-.sinmas2{margin-top:34px;font-size:28px;color:var(--tinta2)}
+.precio3{display:flex;flex-direction:column;justify-content:center;flex:1;width:1120px}
+.precio3 .etq{font:600 26px/1 var(--sello);letter-spacing:.14em;text-transform:uppercase;color:var(--verde)}
+.precio3 h2{font-size:68px;font-weight:650;letter-spacing:-.025em;margin-top:20px}
+.precio3 .lema{font-size:30px;line-height:1.4;color:var(--tinta2);margin:16px 0 0;max-width:900px}
+.cuenta3{margin-top:60px;padding:14px 46px;background:#fff;border:1px solid var(--regla);border-radius:22px;
+  box-shadow:0 1px 0 rgba(24,32,45,.03),0 26px 56px -36px rgba(24,32,45,.32)}
+.cuenta3 .fl{display:flex;justify-content:space-between;align-items:center;padding:30px 0;border-top:1px solid #e8ebf0}
+.cuenta3 .fl:first-child{border-top:0}
+.cuenta3 .fl b{display:block;font-size:32px;font-weight:600;letter-spacing:-.01em}
+.cuenta3 .fl span{display:block;font-size:24px;color:var(--tinta3);margin-top:6px}
+.cuenta3 .im{font-size:56px;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cuenta3 .fl.tot{border-top:1px solid var(--tinta)}
+.cuenta3 .fl.tot b,.cuenta3 .fl.tot .im{color:var(--tinta3);font-weight:500}
+.cuenta3 .fl.tot .im{font-size:34px}
+.cuenta3 .im small{font-size:24px;color:var(--tinta3);font-weight:500}
 .linea{position:relative;width:1560px;margin-top:250px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .linea .seg{--z:20px;height:70px;border-radius:14px;display:flex;align-items:center;padding:0 26px;font-size:26px;font-weight:700;color:var(--tinta2);background:#e6e9ef}
 .linea .seg.ok{background:var(--verdeP);color:var(--verde)}
@@ -559,15 +566,17 @@ h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin
 </section>
 
 <!-- 8 · Precio -->
-<section data-obra="oculto" class="lam" data-notas="Antes de esta lámina, preguntar: «¿Qué haríais con 30 horas más a la semana?». Dejar que respondan.|Decir el precio entero y callar: «2.100 euros más IVA, que recuperáis. Precio cerrado.»|Los dos pagos como garantía: «El segundo, solo cuando termine la prueba y lo hayáis visto funcionar.»|Si preguntan: el primer año sale a unos 1,6 € por cada hora que recuperáis (2.100 / 1.320). Las herramientas (20–52 € al mes) van a vuestro nombre; decirlo en voz alta, sin esconderlo.|Si piden rebaja: no se toca el precio, se quita alcance. Pasar enseguida a la siguiente lámina.">
+<section data-obra="oculto" class="lam" data-notas="Antes de esta lámina, preguntar: «¿Qué haríais con 30 horas más a la semana?». Dejar que respondan.|«Haceos un regalo a vosotros mismos esta Navidad. Desde enero, cada uno a lo suyo: los arquitectos, a llevar y seguir la obra; los comerciales, a buscar oportunidades; quien lleva los números, a analizarlos y decidir, no a teclear.»|Decir el precio entero y callar: «2.100 euros más IVA, en dos pagos. Precio cerrado.»|Los dos pagos como garantía: «El segundo, solo cuando termine la prueba y lo hayáis visto funcionar.»|Si preguntan: el primer año sale a unos 1,6 € por cada hora que recuperáis (2.100 / 1.320). Las herramientas (20–52 € al mes) van a vuestro nombre; decirlo en voz alta, sin esconderlo.|Si piden rebaja: no se toca el precio, se quita alcance. Pasar enseguida a la siguiente lámina.">
  <div class="capa">
-  <div class="precio2">
-   <div class="etq e" style="--i:1">Precio cerrado · <span style="color:var(--tinta)">2.100 € + IVA</span>, en dos pagos</div>
-   <div class="pagos">
-    <div class="pg e" style="--i:2;--z:30px"><div class="cu">Al empezar</div><div class="gr">1.050 €</div><div class="cuando2">Semana del 14 de diciembre</div></div>
-    <div class="pg e" style="--i:3;--z:30px"><div class="cu">Al terminar la prueba</div><div class="gr">1.050 €</div><div class="cuando2">Solo cuando lo hayáis visto funcionar</div></div>
+  <div class="precio3">
+   <div class="etq e" style="--i:1">Precio cerrado</div>
+   <h2 class="e" style="--i:2;--z:15px">Un regalo para Prest, esta Navidad</h2>
+   <p class="lema e" style="--i:3">Para que desde enero cada uno dedique su tiempo a lo que mejor sabe hacer.</p>
+   <div class="cuenta3 e" style="--i:4;--z:20px">
+    <div class="fl"><div><b>Al empezar</b><span>Semana del 14 de diciembre</span></div><div class="im">1.050 €</div></div>
+    <div class="fl"><div><b>Al terminar la prueba</b><span>Solo cuando lo hayáis visto funcionar</span></div><div class="im">1.050 €</div></div>
+    <div class="fl tot"><div><b>Total</b><span>Sin más pagos a nosotros</span></div><div class="im">2.100 € <small>+ IVA</small></div></div>
    </div>
-   <div class="sinmas2 e" style="--i:4">Sin más pagos a nosotros.</div>
   </div>
  </div>
 </section>
