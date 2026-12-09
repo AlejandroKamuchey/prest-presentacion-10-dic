@@ -228,12 +228,12 @@ h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin
 .cubre{flex:1;display:flex;flex-direction:column;justify-content:center}
 .cubre h1{font-size:150px;line-height:.92;letter-spacing:-.05em;font-weight:800;margin:0}
 .cubre .sub{font-size:36px;margin-top:34px;max-width:1100px}
-.cubre .logo{position:absolute;top:84px;left:112px;width:260px;filter:brightness(0) invert(1);opacity:.95}
+.cubre .logo{position:absolute;top:84px;left:112px;width:260px}
 .dos{display:flex;gap:120px;margin-top:90px}
 .dos .n{font-size:190px;font-weight:800;letter-spacing:-.055em;line-height:.85;white-space:nowrap}
 .dos .n small{font-size:64px;font-weight:700;letter-spacing:-.02em;opacity:.75}
 .dos .cap{font-size:32px;margin-top:22px;max-width:620px}
-.dos>div{border-left:6px solid rgba(255,255,255,.5);padding-left:36px}
+.dos>div{border-left:6px solid var(--verde);padding-left:36px}
 
 /* Semana */
 .sem{display:grid;grid-template-columns:720px 1fr;gap:60px;flex:1;align-items:center;margin-top:10px}
@@ -264,8 +264,7 @@ h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin
 
 /* Cierre verde */
 .fin{align-items:center;text-align:center}
-.fin img{filter:brightness(0) invert(1)}
-.fin .nombre{color:#fff}
+.fin .nombre{color:var(--tinta)}
 
 /* 2 · Personas */
 .fila4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:50px;height:560px}
@@ -438,7 +437,7 @@ h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin
 <div id="marco"><canvas id="gl" aria-hidden="true"></canvas><div id="tinte" aria-hidden="true"></div><div id="vista"><div id="mundo">
 
 <!-- 1 · Introducción -->
-<section class="lam v" data-notas="«Hoy es día 10, el día en que Igor paga. Vamos a ser breves.»|Somos Alejandro e Iker. Desde el 13 de noviembre: visitas, un día en oficina y obra, entrevistas a solas y la obra de Garbiker leída entera.|8.080 €: se pidieron 74 m de tabica y se facturaron 486. Nadie dejó por escrito quién lo aceptó. Sin IVA. «No venimos a sacar fallos a nadie: pasa en cualquier constructora que lo hace todo a mano.»|20 de 24: cada factura hay que casarla a mano con su pedido.|No dar nombres de proveedores en pantalla.">
+<section class="lam" data-notas="«Hoy es día 10, el día en que Igor paga. Vamos a ser breves.»|Somos Alejandro e Iker. Desde el 13 de noviembre: visitas, un día en oficina y obra, entrevistas a solas y la obra de Garbiker leída entera.|8.080 €: se pidieron 74 m de tabica y se facturaron 486. Nadie dejó por escrito quién lo aceptó. Sin IVA. «No venimos a sacar fallos a nadie: pasa en cualquier constructora que lo hace todo a mano.»|20 de 24: cada factura hay que casarla a mano con su pedido.|No dar nombres de proveedores en pantalla.">
  <div class="capa">
   <div class="cubre">
    <img class="logo e" style="--i:0" src="Marca/logo-prest.png" alt="Prest">
@@ -548,7 +547,7 @@ h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin
 </section>
 
 <!-- 10 · Cierre -->
-<section class="lam v" data-notas="Cerrar aquí. Callarse y dejar que respondan.|Para arrancar: fecha (semana del 14 de diciembre), persona de contacto, lectura de compras@ y del Excel de pagos, pedidos abiertos y una hora con el informático.">
+<section class="lam" data-notas="Cerrar aquí. Callarse y dejar que respondan.|Para arrancar: fecha (semana del 14 de diciembre), persona de contacto, lectura de compras@ y del Excel de pagos, pedidos abiertos y una hora con el informático.">
  <div class="capa">
   <div class="fin">
    <img class="e" style="--i:1;--z:20px" src="Marca/logo-prest.png" alt="Prest">
