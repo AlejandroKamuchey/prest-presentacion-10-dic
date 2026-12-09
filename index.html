@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prest · Menos papeleo, más obra</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --papel:#eef1f5; --hoja:#fff; --tinta:#18202d; --tinta2:#475061; --tinta3:#5f6876; --regla:#dce0e6;
+  --rojo:#c3261f; --verde:#19703f; --verdeP:#e2f2e8; --ocre:#9a5a00;
+  --sello:"Avenir Next Condensed","Arial Narrow",sans-serif;
+  --sans:-apple-system,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+  --ez:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#d9dee6}
+body{font-family:var(--sans);color:var(--tinta);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+
+/* Escenario de 1920×1080 escalado a la ventana; dentro, un mundo 3D por el que viaja la cámara */
+#marco{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:var(--papel)}
+#gl{position:absolute;inset:0;width:1920px;height:1080px;display:block;transition:opacity .9s var(--ez)}
+#marco.suave #gl{opacity:.38}
+#marco.oculto #gl{opacity:.12}
+#vista{position:absolute;inset:0;perspective:2200px;perspective-origin:50% 45%}
+#mundo{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 50%}
+.lam{position:absolute;inset:0;transform-style:preserve-3d}
+.capa{position:absolute;inset:0;padding:84px 112px 104px;display:flex;flex-direction:column;transform-style:preserve-3d;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ez)}
+.lam:not(.on) .capa{opacity:.55}
+
+/* Entrada de cada pieza al llegar la cámara */
+.e{opacity:0;transform:translate3d(0,26px,var(--z,0px))}
+.lam.on .e{animation:sube .8s var(--ez) both;animation-delay:calc(var(--i,0) * 90ms + 80ms)}
+@keyframes sube{from{opacity:0;transform:translate3d(0,26px,var(--z,0px))}to{opacity:1;transform:translate3d(0,0,var(--z,0px))}}
+@media (prefers-reduced-motion:reduce){.lam.on .e{animation:none;opacity:1;transform:translate3d(0,0,var(--z,0px))}.capa{transition:none}}
+
+.ante{font:600 28px/1 var(--sello);letter-spacing:.12em;text-transform:uppercase;color:var(--tinta2)}
+h1{font-size:80px;line-height:1.03;letter-spacing:-.028em;font-weight:760;margin:22px 0 0}
+h2{font-size:64px;line-height:1.06;letter-spacing:-.022em;font-weight:760;margin:18px 0 0}
+.sub{font-size:32px;line-height:1.4;color:var(--tinta2);margin:26px 0 0;max-width:1400px}
+.pie{margin-top:auto;font-size:24px;color:var(--tinta3)}
+.pista{font:600 20px/1 var(--sello);letter-spacing:.1em;text-transform:uppercase;color:var(--tinta3)}
+.hoja{background:var(--hoja);border:1px solid var(--regla);border-radius:20px;
+  box-shadow:0 1px 0 rgba(24,32,45,.04),0 30px 50px -30px rgba(24,32,45,.35)}
+
+/* Tarjetas que se levantan y se giran */
+.tj{--z:30px;position:relative;transform-style:preserve-3d;cursor:pointer}
+.tj .giro{position:relative;height:100%;transform-style:preserve-3d;transition:transform .7s var(--ez)}
+.tj:hover .giro{transform:translateZ(24px)}
+.tj.vuelta .giro{transform:rotateY(180deg)}
+.cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:34px 36px;display:flex;flex-direction:column}
+.cara.dorso{transform:rotateY(180deg);background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.cara.dorso p{color:#d7dce4}
+.cara .mas{margin-top:auto;padding-top:18px}
+.cara.dorso .mas{color:#9aa3b2}
+
+/* 1 · Portada */
+.portada{width:1000px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.hitos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.hito{--z:40px;padding:22px 26px}
+.hito .f{font:700 26px/1 var(--sello);letter-spacing:.08em;text-transform:uppercase;color:var(--tinta3)}
+.hito p{font-size:25px;line-height:1.3;margin:10px 0 0}
+
+/* 2 · Personas */
+.fila4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:50px;height:560px}
+.quien{font-size:34px;font-weight:760}
+.rol{font-size:22px;color:var(--tinta3);margin-top:6px}
+.dato{font-size:29px;line-height:1.3;margin-top:34px;color:var(--tinta2)}
+.dato strong{display:block;font-size:52px;line-height:1.02;letter-spacing:-.025em;color:var(--tinta);margin-bottom:10px}
+.cita{font-size:34px;line-height:1.3;font-weight:600;letter-spacing:-.01em;margin-top:8px}
+
+/* 3 · Garbiker */
+.gr{font-size:104px;font-weight:780;letter-spacing:-.045em;line-height:.92}
+.gr small{font-size:40px;letter-spacing:-.01em;font-weight:700;color:var(--tinta2)}
+.cara.dorso .gr small{color:#c3c9d3}
+.cifra p{font-size:27px;line-height:1.35;margin:22px 0 0;color:var(--tinta2)}
+.cifra.roja .frente .gr{color:var(--rojo)}
+.nadie{--z:10px;margin-top:44px;font-size:38px;font-weight:650;letter-spacing:-.01em}
+.nadie span{color:var(--tinta2);font-weight:500}
+
+/* 4 · Vídeo */
+.pantalla{--z:20px;position:absolute;left:200px;right:200px;top:200px;bottom:96px;border-radius:22px;overflow:hidden;background:#0e131b;
+  box-shadow:0 50px 90px -40px rgba(24,32,45,.55)}
+.pantalla img{width:100%;height:100%;object-fit:cover;display:block}
+#cine{position:fixed;inset:0;z-index:20;background:#0b0f15;display:none;align-items:center;justify-content:center}
+#cine.on{display:flex}
+#cine video{width:100%;height:100%;object-fit:contain;background:#000}
+#cerrar{position:absolute;top:18px;right:22px;font:600 16px/1 var(--sans);color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:12px 18px;cursor:pointer}
+#cine .fallo{position:absolute;left:0;right:0;bottom:40px;text-align:center;color:#fff;font:18px/1.4 var(--sans)}
+.tapa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(14,19,27,.55);transition:opacity .4s var(--ez);cursor:pointer}
+.tapa.fuera{opacity:0;pointer-events:none}
+.play{display:flex;align-items:center;gap:20px;font:600 32px/1 var(--sans);color:var(--tinta);background:#fff;border:0;border-radius:999px;padding:26px 44px 26px 34px;cursor:pointer}
+.play svg{width:34px;height:34px}
+.lam.video .cab{position:absolute;left:112px;top:66px}
+.lam.video h2{margin:12px 0 0;font-size:48px}
+
+/* 5 · Impacto: barras por persona */
+.impacto{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;margin-top:46px;flex:1}
+.barras{--z:30px;padding:34px 40px}
+.br{display:grid;grid-template-columns:190px 1fr 130px;align-items:center;gap:22px;padding:16px 10px;border-radius:12px;cursor:pointer;transition:background .25s}
+.br:hover,.br.sel{background:#f1f4f8}
+.br .nom{font-size:30px;font-weight:700}
+.br .pista2{font-size:20px;color:var(--tinta3)}
+.carril{position:relative;height:44px;border-radius:8px;background:#e6e9ef;overflow:hidden}
+.carril i{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
+.carril .hoy{background:#c9ced8;width:0}
+.carril .fin{background:var(--tinta);width:0}
+.lam.on .carril .hoy{width:calc(var(--h) * 1%);transition:width 1s var(--ez) .5s}
+.lam.on .carril .fin{width:calc(var(--f) * 1%);transition:width 1s var(--ez) 1.2s}
+.br .menos{font-size:34px;font-weight:780;color:var(--verde);text-align:right;font-variant-numeric:tabular-nums}
+.br.total{border-top:2px solid var(--tinta);border-radius:0;margin-top:10px;padding-top:24px}
+.ley{display:flex;gap:26px;margin:4px 10px 14px;font-size:21px;color:var(--tinta3)}
+.ley span::before{content:"";display:inline-block;width:18px;height:18px;border-radius:4px;margin-right:8px;vertical-align:-3px;background:#c9ced8}
+.ley span.f::before{background:var(--tinta)}
+.detalle{--z:50px;padding:40px 42px;display:flex;flex-direction:column}
+.detalle .quien{font-size:44px}
+.detalle .horas{font-size:30px;color:var(--tinta2);margin-top:10px}
+.detalle .horas b{color:var(--tinta)}
+.detalle .quita{font-size:32px;line-height:1.38;margin-top:30px}
+.detalle .nota{margin-top:auto;font-size:21px;line-height:1.45;color:var(--tinta3)}
+
+/* 6 · Resumen */
+.fila3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px;height:430px}
+.fila3 .gr{font-size:112px;white-space:nowrap}
+.fila3 p{font-size:30px;line-height:1.35;margin:24px 0 0;color:var(--tinta2)}
+.fila3 .dorso p{font-size:27px}
+.y{--z:10px;margin-top:44px;font-size:36px;font-weight:620}
+.y span{color:var(--tinta2);font-weight:500}
+
+/* 7 · Calendario */
+.tramos{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:60px;align-items:end;height:420px}
+.tramo{--z:30px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end}
+.bloq{border-radius:16px 16px 6px 6px;background:#fff;border:1px solid var(--regla);padding:22px 24px;display:flex;flex-direction:column;justify-content:flex-end;
+  transform-origin:50% 100%;transition:transform .35s var(--ez),background .3s,color .3s}
+.tramo:hover .bloq{transform:translateZ(24px)}
+.tramo.sel .bloq{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.tramo .cu{font:700 28px/1 var(--sello);letter-spacing:.06em;text-transform:uppercase}
+.tramo .qu{font-size:23px;line-height:1.3;margin-top:10px;color:var(--tinta2)}
+.tramo.sel .qu{color:#d7dce4}
+.suelo{position:relative;height:3px;background:var(--tinta);margin-top:0}
+.horas2{display:flex;justify-content:space-between;align-items:baseline;margin-top:30px;font-size:30px;color:var(--tinta2)}
+.horas2 b{color:var(--tinta);font-size:44px;letter-spacing:-.02em}
+.desg{--z:40px;margin-top:22px;padding:26px 34px;min-height:150px}
+.desg h3{margin:0;font-size:28px}
+.desg ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 50px}
+.desg li{display:flex;justify-content:space-between;font-size:24px;color:var(--tinta2)}
+.desg li span:last-child{color:var(--tinta);font-variant-numeric:tabular-nums}
+
+/* 8 · Precio */
+.precio{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:50px;height:470px}
+.pago .cuando{font:600 24px/1 var(--sello);letter-spacing:.1em;text-transform:uppercase;color:var(--tinta3)}
+.pago .gr{font-size:118px;margin-top:20px}
+.pago .fecha{font-size:31px;font-weight:650;margin-top:18px}
+.pago p{font-size:26px;line-height:1.4;color:var(--tinta2);margin:16px 0 0}
+.pago.solo .frente{border:2px solid var(--verde)}
+.pago.solo .fecha{color:var(--verde)}
+
+/* 9 · Cierre */
+.cierre{display:grid;grid-template-columns:1fr;gap:22px;margin-top:40px;width:1060px}
+.medir{--z:10px;font-size:24px;line-height:1.45;color:var(--tinta2);margin:0;padding:0 6px}
+.medir b{color:var(--tinta)}
+.cierre .hoja{--z:30px;padding:34px 40px}
+.cierre h3{font:600 24px/1 var(--sello);letter-spacing:.1em;text-transform:uppercase;color:var(--tinta3);margin:0 0 12px}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;gap:18px;align-items:flex-start;font-size:27px;line-height:1.35;padding:11px 0;cursor:pointer}
+.chk li i{flex:none;width:34px;height:34px;border-radius:9px;border:2px solid var(--regla);margin-top:1px;display:grid;place-items:center;transition:all .25s}
+.chk li.ok i{background:var(--verde);border-color:var(--verde)}
+.chk li.ok i::after{content:"";width:14px;height:8px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:translateY(-2px) rotate(-45deg)}
+.lista li{font-size:27px;line-height:1.35;padding:11px 0}
+
+/* Navegación */
+#puntos{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;gap:12px;z-index:3}
+#puntos button{width:13px;height:13px;border-radius:50%;border:0;padding:0;background:#c3c9d3;cursor:pointer;transition:all .3s var(--ez)}
+#puntos button.on{background:var(--tinta);width:38px;border-radius:7px}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;background:#fffdf6;border-top:1px solid #e3d9b8;
+  font:17px/1.5 var(--sans);color:var(--tinta);padding:16px 28px 20px;transform:translateY(100%);transition:transform .3s var(--ez);z-index:5;user-select:text;-webkit-user-select:text}
+#notas.on{transform:none}
+#notas h4{margin:0 0 6px;font:600 14px/1 var(--sello);letter-spacing:.1em;text-transform:uppercase;color:var(--ocre)}
+#notas ul{margin:0;padding-left:20px}
+#ayuda{position:fixed;left:16px;bottom:12px;font:13px/1 var(--sans);color:#3d4553;z-index:4;transition:opacity .8s}
+</style>
+</head>
+<body>
+<div id="marco"><canvas id="gl" aria-hidden="true"></canvas><div id="vista"><div id="mundo">
+
+<!-- 1 · Introducción -->
+<section class="lam" data-notas="«Hoy es día 10, el día en que Igor paga. Así que vamos a ser breves.»|Somos Alejandro e Iker, de 4.º de LEINN. Desde el 13 de noviembre hemos estado con vosotros; el 26, un día entero en oficina y obra; hablamos a solas con Enoly, Igor y Maitane, y leímos entera la obra de Garbiker.|Hoy traemos tres cosas: lo que os quita tiempo y dinero, la solución en un vídeo corto y cuánto os ahorra y cómo se pone en marcha.|Decirlo pronto y con humildad: es un trabajo real y se cobra, a través de Rivia, la junior empresa de la universidad.">
+ <div class="capa">
+  <div class="portada">
+    <div class="ante e">Propuesta para Prest</div>
+    <h1 class="e" style="--i:1;--z:20px;font-size:96px">Menos papeleo,<br>más obra</h1>
+    <p class="sub e" style="--i:2;--z:10px">Un sistema que lee vuestras facturas, las compara con el pedido, prepara el pago del día 10 y lleva el diario de obra. Sobre lo que ya usáis: correo, Excel, carpetas y WhatsApp.</p>
+   <div class="hitos">
+    <div class="hito hoja e" style="--i:3"><div class="f">13 nov</div><p>Primera visita, con Igor y Maitane</p></div>
+    <div class="hito hoja e" style="--i:4"><div class="f">26 nov</div><p>Un día entero en vuestra oficina y en la obra</p></div>
+    <div class="hito hoja e" style="--i:5"><div class="f">3 entrevistas</div><p>Enoly, Igor y Maitane, cada uno a solas</p></div>
+    <div class="hito hoja e" style="--i:6"><div class="f">Garbiker</div><p>Vuestra obra, leída entera: 1.867 archivos</p></div>
+   </div>
+  </div>
+  <div class="pie e" style="--i:7">Alejandro Kamuchey · Iker Garcinuño · LEINN, Mondragon Unibertsitatea · 10 de diciembre de 2026</div>
+ </div>
+</section>
+
+<!-- 2 · Personas -->
+<section data-obra="suave" class="lam" data-notas="«Esto no es un problema de Igor. Os pasa a los cuatro, cada uno con su papeleo.»|Pulsar cada tarjeta: sale su frase. Preguntar: «¿Es así? ¿Falta algo?». Dejarles hablar y apuntar lo que añadan.|La idea de fondo: que cada uno vuelva a lo suyo. Igor, a vender. Maitane y Enoly, a diseñar y llevar obra. Luis Mari, a la obra.|Ojo: Luis Mari no tuvo entrevista a solas. Lo suyo sale de lo que contó Igor de los jefes de obra. Si está, preguntarle a él.">
+ <div class="capa">
+  <div class="ante e">Lo que nos contasteis</div>
+  <h2 class="e" style="--i:1;--z:15px">El papeleo os quita tiempo a los cuatro</h2>
+  <div class="fila4">
+   <div class="tj e" style="--i:2"><div class="giro">
+    <div class="cara frente hoja"><div class="quien">Igor</div><div class="rol">Comercial y administración</div><div class="dato"><strong>1 o 2 jornadas</strong>al mes solo para preparar el pago del día 10</div><div class="mas pista">Pulsa · su frase</div></div>
+    <div class="cara dorso hoja"><div class="rol" style="color:#9aa3b2">Igor</div><div class="cita">«Yo en el pago me puedo comer una jornada entera.»</div></div>
+   </div></div>
+   <div class="tj e" style="--i:3"><div class="giro">
+    <div class="cara frente hoja"><div class="quien">Maitane</div><div class="rol">Técnica</div><div class="dato"><strong>1 mañana</strong>a la semana metiendo a mano unas 80 facturas al mes</div><div class="mas pista">Pulsa · su frase</div></div>
+    <div class="cara dorso hoja"><div class="rol" style="color:#9aa3b2">Maitane</div><div class="cita">«Cada año rizan más el rizo y el marrón me lo como yo.»</div></div>
+   </div></div>
+   <div class="tj e" style="--i:4"><div class="giro">
+    <div class="cara frente hoja"><div class="quien">Luis Mari</div><div class="rol">Socio y jefe de obra</div><div class="dato"><strong>Media jornada</strong>a la semana entre lanzar pedidos y comprobar facturas</div><div class="mas pista">Pulsa · su frase</div></div>
+    <div class="cara dorso hoja"><div class="rol" style="color:#9aa3b2">Luis Mari</div><div class="cita">«Validas el pedido y la factura veinte veces.»</div></div>
+   </div></div>
+   <div class="tj e" style="--i:5"><div class="giro">
+    <div class="cara frente hoja"><div class="quien">Enoly</div><div class="rol">Arquitecta y jefa de obra</div><div class="dato"><strong>Días de retraso</strong>en el diario de obra: lo difícil es encontrar el hueco</div><div class="mas pista">Pulsa · su frase</div></div>
+    <div class="cara dorso hoja"><div class="rol" style="color:#9aa3b2">Enoly</div><div class="cita">«Un recordatorio que me haga conexión con lo que estoy viviendo.»</div></div>
+   </div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 · Garbiker -->
+<section data-obra="suave" class="lam" data-notas="«No venimos a sacar fallos a nadie. Esto pasa en cualquier constructora que lo hace todo a mano. Lo enseñamos porque son vuestros datos.»|Tabica: «Vuestro equipo vio la retención y los medios auxiliares. Lo que no se vio es que se facturaba casi siete veces lo pedido. Una comparación línea a línea lo habría parado el primer día.»|Si preguntan más: el 66 % de lo pedido iba a tanto alzado; ~8.000 € de retención del 5 % sin aplicar en 9 proveedores; 55 cambios respecto al proyecto.|No dar nombres de proveedores en pantalla; si preguntan, en voz alta.">
+ <div class="capa">
+  <div class="ante e">Lo que vimos al leer vuestra obra de Garbiker</div>
+  <h2 class="e" style="--i:1;--z:15px">Garbiker, en cuatro cifras</h2>
+  <div class="fila4" style="height:440px">
+   <div class="tj cifra e" style="--i:2"><div class="giro">
+    <div class="cara frente hoja"><div class="gr">20 <small>de 24</small></div><p>proveedores nunca pusieron el número de pedido</p><div class="mas pista">Pulsa · más</div></div>
+    <div class="cara dorso hoja"><p style="margin:0">El nombre de la obra aparecía escrito de unas 10 formas distintas. Así no se puede casar factura y pedido sin mirarlo a mano.</p></div>
+   </div></div>
+   <div class="tj cifra roja e" style="--i:3"><div class="giro">
+    <div class="cara frente hoja"><div class="gr">486 <small>ml</small></div><p>de tabica facturados con 74 pedidos</p><div class="mas pista">Pulsa · más</div></div>
+    <div class="cara dorso hoja"><div class="gr" style="font-size:72px">8.700 €</div><p>de más, más o menos. La discusión duró de marzo a octubre de 2024 y acabó pagando la mitad.</p></div>
+   </div></div>
+   <div class="tj cifra e" style="--i:4"><div class="giro">
+    <div class="cara frente hoja"><div class="gr">21</div><p>facturas pagadas sin visto bueno</p><div class="mas pista">Pulsa · más</div></div>
+    <div class="cara dorso hoja"><p style="margin:0">La regla existe: pedido firmado, firma del proveedor y visto bueno. Cumplirla depende de la memoria de cada uno.</p></div>
+   </div></div>
+   <div class="tj cifra e" style="--i:5"><div class="giro">
+    <div class="cara frente hoja"><div class="gr">40–50</div><p>papeles de gremios caducaron durante la obra</p><div class="mas pista">Pulsa · más</div></div>
+    <div class="cara dorso hoja"><p style="margin:0">Si hay un accidente y falta un papel, responden el encargado, el jefe de obra y el administrador.</p></div>
+   </div></div>
+  </div>
+  <p class="nadie e" style="--i:6">No es culpa de nadie. <span>Es lo normal cuando todo se hace a mano y de memoria.</span></p>
+ </div>
+</section>
+
+<!-- 4 · Vídeo -->
+<section data-obra="oculto" class="lam video" data-notas="Antes: «En vez de explicarlo, os lo enseñamos.»|Espacio, Intro o clic en cualquier sitio de la lámina: se abre el vídeo en grande. Dentro, espacio para y sigue, Esc cierra. Al acabar pasa solo a la lámina siguiente.|Después: «¿Os imagináis esto en vuestro día a día?». Dejar que pregunten.">
+ <div class="capa">
+  <div class="cab e"><div class="ante">La solución</div><h2>En vez de explicarlo, os lo enseñamos</h2></div>
+  <div class="pantalla e" style="--i:1">
+   <img src="Vídeo del sistema (10-dic)/portada.jpg" alt="">
+   <div class="tapa" id="tapa"><button class="play" type="button" tabindex="-1"><svg viewBox="0 0 32 32"><path d="M10 6l16 10-16 10z" fill="#18202d"/></svg>Ver el vídeo</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 · Impacto -->
+<section data-obra="suave" class="lam" data-notas="Pulsar cada persona para ver lo que se le quita.|«Igor y Maitane son los que más ganan: las facturas y el pago del 10 es justo lo que el sistema hace solo.»|«Luis Mari y Enoly siguen mirando la obra. El sistema les avisa y les deja el trabajo preparado, pero deciden ellos.»|Preguntar a cada uno si le cuadran sus 15 horas. Si alguno dice más, mejor.|Confirmar: las 15 h y el reparto del 60 % y el 40 % son estimaciones nuestras.">
+ <div class="capa">
+  <div class="ante e">Lo que ganáis, con todo montado</div>
+  <h2 class="e" style="--i:1;--z:15px">Horas de papeleo a la semana</h2>
+  <div class="impacto">
+   <div class="barras hoja e" style="--i:2">
+    <div class="ley"><span>Hoy</span><span class="f">Al final</span></div>
+    <div class="br" data-p="0"><div><div class="nom">Igor</div><div class="pista2">15 h → 6 h</div></div><div class="carril" style="--h:100;--f:40"><i class="hoy"></i><i class="fin"></i></div><div class="menos">−60 %</div></div>
+    <div class="br" data-p="1"><div><div class="nom">Maitane</div><div class="pista2">15 h → 6 h</div></div><div class="carril" style="--h:100;--f:40"><i class="hoy"></i><i class="fin"></i></div><div class="menos">−60 %</div></div>
+    <div class="br" data-p="2"><div><div class="nom">Luis Mari</div><div class="pista2">15 h → 9 h</div></div><div class="carril" style="--h:100;--f:60"><i class="hoy"></i><i class="fin"></i></div><div class="menos">−40 %</div></div>
+    <div class="br" data-p="3"><div><div class="nom">Enoly</div><div class="pista2">15 h → 9 h</div></div><div class="carril" style="--h:100;--f:60"><i class="hoy"></i><i class="fin"></i></div><div class="menos">−40 %</div></div>
+    <div class="br total sel" data-p="4"><div><div class="nom">Los cuatro</div><div class="pista2">60 h → 30 h</div></div><div class="carril" style="--h:100;--f:50"><i class="hoy"></i><i class="fin"></i></div><div class="menos">−50 %</div></div>
+   </div>
+   <div class="detalle hoja e" style="--i:3">
+    <div class="quien" id="dQuien">Los cuatro</div>
+    <div class="horas" id="dHoras"><b>60 h</b> hoy · <b>30 h</b> al final</div>
+    <div class="quita" id="dQuita">30 horas a la semana que vuelven a la obra y a buscar clientes.</div>
+    <div class="nota">Cuentas nuestras con lo que nos contasteis: 36 h a la semana cada uno, unas 15 de papeleo. Dijisteis que os quitaría «más de un 90 %»; preferimos quedarnos cortos. Corregidnos.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 · Resumen -->
+<section data-obra="suave" class="lam" data-notas="Cada número se gira y enseña de dónde sale.|+2 obras: una reforma integral (~90 m², ~88.000 €) pide unas 150 h de oficina; en 3–4 meses son unas 10 h a la semana. Cada una deja 4.400–8.800 € de margen.|Si los gremios no dan abasto, decirlo como «tiempo para buscar más obra y de más calidad», sin prometer obras.|Cerrar con: «Igor pedía 2 días a la semana para buscar obra. Esto se los devuelve.»|Confirmar con Igor cuánto dura una reforma integral.">
+ <div class="capa">
+  <div class="ante e">En resumen</div>
+  <h2 class="e" style="--i:1;--z:15px">Cuando esté todo montado</h2>
+  <div class="fila3">
+   <div class="tj e" style="--i:2"><div class="giro">
+    <div class="cara frente hoja"><div class="gr"><span data-cuenta="-50">−50</span> %</div><p>de papeleo para los cuatro: 30 horas menos a la semana</p><div class="mas pista">Pulsa · de dónde sale</div></div>
+    <div class="cara dorso hoja"><p style="margin:0">60 horas de papeleo a la semana entre los cuatro pasan a 30. Persona a persona, en la lámina anterior.</p></div>
+   </div></div>
+   <div class="tj e" style="--i:3"><div class="giro">
+    <div class="cara frente hoja"><div class="gr"><span data-cuenta="1320">1.320</span> h</div><p>libres al año: casi una persona entera a jornada completa</p><div class="mas pista">Pulsa · de dónde sale</div></div>
+    <div class="cara dorso hoja"><p style="margin:0">30 h a la semana × 44 semanas de trabajo. Una persona a jornada completa son 36 × 44 = 1.584 h.</p></div>
+   </div></div>
+   <div class="tj e" style="--i:4"><div class="giro">
+    <div class="cara frente hoja"><div class="gr">+<span data-cuenta="2">2</span> obras</div><p>llevadas a la vez con el tiempo que queda libre</p><div class="mas pista">Pulsa · de dónde sale</div></div>
+    <div class="cara dorso hoja"><p style="margin:0">Una reforma integral pide unas 150 h de oficina: unas 10 h a la semana durante 3–4 meses. Con 30 h libres caben 2 más.</p></div>
+   </div></div>
+  </div>
+  <p class="y e" style="--i:5">Y unas 44 facturas con fallo cazadas al año: <span>cerca de 13.200 € que dejan de escaparse.</span></p>
+ </div>
+</section>
+
+<!-- 7 · Trabajo y calendario -->
+<section data-obra="suave" class="lam" data-notas="Pulsar cada tramo para ver qué se hace y cuántas horas.|«Lo de noviembre ya está hecho: visitas, entrevistas, diseño y demo.»|«Los gremios facturan a fin de mes. Así la prueba coge el lote de diciembre y acaba en el pago de enero: se ve el ciclo entero.»|Ojo: el 10 de enero de 2027 es domingo. Preguntar a Igor si paga el viernes 8 o el lunes 11. Preguntar qué días cierran en Navidad.">
+ <div class="capa">
+  <div class="ante e">Lo que ponemos nosotros</div>
+  <h2 class="e" style="--i:1;--z:15px">206 horas, de noviembre a enero</h2>
+  <div class="tramos" id="tramos">
+   <div class="tramo e" style="--i:2" data-t="0"><div class="bloq" style="height:300px"><div class="cu">Hasta el 23 dic</div><div class="qu">Antes de instalarlo · 116 h</div></div></div>
+   <div class="tramo e" style="--i:3" data-t="1"><div class="bloq" style="height:170px"><div class="cu">21–23 dic</div><div class="qu">Prueba con las facturas de fin de mes</div></div></div>
+   <div class="tramo e" style="--i:4" data-t="2"><div class="bloq" style="height:140px"><div class="cu">24 dic – 3 ene</div><div class="qu">Recoge facturas; vigilamos</div></div></div>
+   <div class="tramo e" style="--i:5" data-t="3"><div class="bloq" style="height:250px"><div class="cu">4–15 ene</div><div class="qu">En real: primer pago del 10 y clases</div></div></div>
+   <div class="tramo e" style="--i:6" data-t="4"><div class="bloq" style="height:220px"><div class="cu">18–29 ene</div><div class="qu">Completo, con manual, y entrega</div></div></div>
+  </div>
+  <div class="suelo e" style="--i:6"></div>
+  <div class="desg hoja e" style="--i:7" id="desg"></div>
+ </div>
+</section>
+
+<!-- 8 · Precio -->
+<section data-obra="suave" class="lam" data-notas="«La segunda mitad solo la pagáis si os funciona. El riesgo lo corremos nosotros.»|«Con los fallos que caza al año, unos 13.200 €, se paga solo en menos de 2 meses.»|Si piden rebaja: no se toca el precio, se quita alcance (por ejemplo, el diario pasa a una fase siguiente).|Confirmar entre los dos: si los 2.100 € son con o sin IVA.">
+ <div class="capa">
+  <div class="ante e">La propuesta</div>
+  <h2 class="e" style="--i:1;--z:15px">2.100 €, en dos pagos</h2>
+  <div class="precio">
+   <div class="tj pago e" style="--i:2"><div class="giro">
+    <div class="cara frente hoja"><div class="cuando">Antes de instalarlo</div><div class="gr">1.050 €</div><div class="fecha">Al empezar, la semana del 14 de diciembre</div><div class="mas pista">Pulsa · qué cubre</div></div>
+    <div class="cara dorso hoja"><div class="cuando" style="color:#9aa3b2">Primer pago cubre</div><p style="font-size:30px">Lo ya hecho, el diseño a medida y la instalación de prueba con vuestras facturas de fin de mes.</p></div>
+   </div></div>
+   <div class="tj pago solo e" style="--i:3"><div class="giro">
+    <div class="cara frente hoja"><div class="cuando">Después de instalarlo</div><div class="gr">1.050 €</div><div class="fecha">Solo si os funciona, el 15 de enero</div><div class="mas pista">Pulsa · qué cubre</div></div>
+    <div class="cara dorso hoja"><div class="cuando" style="color:#9aa3b2">Segundo pago cubre</div><p style="font-size:30px">Dejarlo todo montado, las clases a cada uno, las 4 semanas de acompañamiento, el mantenimiento y la entrega.</p></div>
+   </div></div>
+  </div>
+  <p class="pie e" style="--i:4">Lo factura Rivia, nuestra junior empresa. Tenerlo encendido cuesta 20–52 € al mes, a vuestro nombre. Las cuentas y el sistema son vuestros.</p>
+ </div>
+</section>
+
+<!-- 9 · Cierre -->
+<section class="lam" data-notas="«No os pedimos tiempo de más ni contraseñas de nadie. Solo lo que hay en pantalla.»|Ir marcando cada punto de la izquierda según lo vayan aceptando.|«Si os parece, cerramos hoy la fecha y la persona de contacto. Esta tarde os mandamos por correo lo acordado.»|Después de preguntar «¿cuándo empezamos?», callarse. Que respondan ellos.|Si dicen que en diciembre no tienen tiempo: la prueba solo pide el acceso, una persona y una hora del informático.">
+ <div class="capa">
+  <div class="ante e">Para cerrar hoy</div>
+  <h2 class="e" style="--i:1;--z:20px;font-size:80px">¿Cuándo empezamos?</h2>
+  <div class="cierre">
+   <div class="hoja e" style="--i:2">
+    <h3>Lo que necesitamos para arrancar</h3>
+    <ul class="chk">
+     <li><i></i><span><b>Una fecha:</b> la semana del 14 de diciembre</span></li>
+     <li><i></i><span><b>Una persona de contacto</b> para el día a día</span></li>
+     <li><i></i><span><b>Permiso de lectura</b> en compras@ y una copia del Excel de pagos</span></li>
+     <li><i></i><span><b>Los pedidos abiertos</b> de las obras en marcha</span></li>
+     <li><i></i><span><b>Una hora con vuestro informático</b> esa semana</span></li>
+    </ul>
+   </div>
+   <p class="medir e" style="--i:3"><b>Cómo sabremos que funciona:</b> cuántas facturas se leyeron bien solas, cuántos avisos en rojo eran de verdad, cuántos minutos lleva revisar la tanda de cada mañana y cuántas horas lleva el pago del 10, antes y después.</p>
+  </div>
+  <div class="pie e" style="--i:4">Alejandro Kamuchey · Iker Garcinuño · Gracias</div>
+ </div>
+</section>
+
+</div></div><nav id="puntos" aria-label="Láminas"></nav></div>
+
+<div id="cine" role="dialog" aria-label="Vídeo del sistema"><video id="video" src="Vídeo del sistema (10-dic)/Vídeo del sistema (voz elevenlabs.io).mp4" preload="metadata" playsinline controls></video><button id="cerrar" type="button">Cerrar · Esc</button><div class="fallo" id="fallo" hidden></div></div>
+<aside id="notas" aria-live="polite"></aside>
+<div id="ayuda">← → pasar · pulsa las tarjetas · F pantalla completa · N notas</div>
+
+<script>
+const marco = document.getElementById("marco"), mundo = document.getElementById("mundo");
+const lams = [...document.querySelectorAll(".lam")];
+const notas = document.getElementById("notas"), puntos = document.getElementById("puntos");
+const video = document.getElementById("video"), tapa = document.getElementById("tapa"), cine = document.getElementById("cine"), fallo = document.getElementById("fallo");
+const PASO = 2300;                          // distancia entre láminas en el mundo
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let i = 0, viajando = false;
+
+lams.forEach((l, j) => {
+  l.style.transform = `translate3d(${j * PASO}px,0,0)`;
+  const b = document.createElement("button"); b.setAttribute("aria-label", `Lámina ${j + 1}`);
+  b.onclick = () => ve(j); puntos.appendChild(b);
+});
+const cam = (x, z = 0, ry = 0) => `translate3d(0,0,${z}px) rotateY(${ry}deg) translate3d(${-x}px,0,0)`;
+
+function ajusta() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  marco.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+function pinta() {
+  [...puntos.children].forEach((b, j) => b.classList.toggle("on", j === i));
+  const items = (lams[i].dataset.notas || "").split("|").filter(Boolean);
+  notas.innerHTML = `<h4>Qué decir · lámina ${i + 1} de ${lams.length}</h4><ul>${items.map(x => `<li>${x}</li>`).join("")}</ul>`;
+  history.replaceState(null, "", "#" + (i + 1));
+  marco.classList.remove("suave", "oculto");
+  if (lams[i].dataset.obra) marco.classList.add(lams[i].dataset.obra);
+  window.__lam = { i, n: lams.length };
+  dispatchEvent(new CustomEvent("lamina", { detail: window.__lam }));
+}
+function llega() {
+  lams[i].classList.add("on");
+  lams[i].querySelectorAll("[data-cuenta]").forEach(cuenta);
+}
+function ve(n) {
+  n = Math.max(0, Math.min(lams.length - 1, n));
+  if (n === i || viajando) return;
+  video.pause();
+  lams[i].classList.remove("on");
+  lams[i].querySelectorAll(".tj.vuelta").forEach(t => t.classList.remove("vuelta"));
+  const de = i; i = n; pinta();
+  const fin = cam(i * PASO);
+  if (quieto) { mundo.style.transform = fin; llega(); return; }
+  viajando = true;
+  const dir = Math.sign(n - de), lejos = Math.min(Math.abs(n - de), 3);
+  const a = mundo.animate([
+    { transform: cam(de * PASO) },
+    { transform: cam((de + n) / 2 * PASO, -1500 - 300 * lejos, -9 * dir), offset: .5 },
+    { transform: fin },
+  ], { duration: 1050 + 120 * lejos, easing: "cubic-bezier(.65,0,.35,1)" });
+  a.onfinish = () => { mundo.style.transform = fin; viajando = false; llega(); };
+}
+
+/* Profundidad al mover el ratón */
+addEventListener("mousemove", e => {
+  const r = marco.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  window.__raton = { x, y };
+  const c = lams[i].querySelector(".capa");
+  c.style.setProperty("--ry", (x * 3).toFixed(2) + "deg");
+  c.style.setProperty("--rx", (-y * 2.4).toFixed(2) + "deg");
+});
+
+/* Números que cuentan */
+function cuenta(el) {
+  const fin = +el.dataset.cuenta, t0 = performance.now(), d = 1100;
+  const f = v => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  if (quieto) { el.textContent = f(fin); return; }
+  const paso = t => { const p = Math.min(1, (t - t0) / d), q = 1 - Math.pow(1 - p, 3); el.textContent = f(fin * q); if (p < 1) requestAnimationFrame(paso); };
+  setTimeout(() => requestAnimationFrame(t => { requestAnimationFrame(paso); }), 500);
+}
+
+/* Tarjetas que se giran */
+document.querySelectorAll(".tj").forEach(t => t.addEventListener("click", () => t.classList.toggle("vuelta")));
+
+/* Impacto: detalle de cada persona */
+const PER = [
+  ["Igor", "15 h", "6 h", "Ordenar y hacer el pago del día 10. Reclamar las facturas mal hechas, con el correo al proveedor ya escrito."],
+  ["Maitane", "15 h", "6 h", "Meter las facturas en el Excel y archivarlas en la carpeta de su obra. Perseguir los papeles caducados."],
+  ["Luis Mari", "15 h", "9 h", "Comparar pedido, albarán y factura. Saber cómo va el dinero de cada obra sin montar cuadros."],
+  ["Enoly", "15 h", "9 h", "Pasar el diario a limpio. Apuntar cambios y actas. Acordarse de lo que toca cada semana."],
+  ["Los cuatro", "60 h", "30 h", "30 horas a la semana que vuelven a la obra y a buscar clientes."],
+];
+document.querySelectorAll(".br").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".br").forEach(x => x.classList.toggle("sel", x === b));
+  const [q, h, f, txt] = PER[+b.dataset.p];
+  dQuien.textContent = q; dHoras.innerHTML = `<b>${h}</b> hoy · <b>${f}</b> al final`; dQuita.textContent = txt;
+  const d = dQuien.parentElement; d.animate([{ opacity: .3, transform: "translate3d(0,10px,50px)" }, { opacity: 1, transform: "translate3d(0,0,50px)" }], { duration: 380, easing: "cubic-bezier(.22,1,.36,1)" });
+}));
+
+/* Calendario: qué se hace en cada tramo */
+const TR = [
+  ["Antes de instalarlo · 116 h", [["Visitas y día en oficina y obra", "24 h"], ["Entrevistas, transcritas y analizadas", "16 h"], ["Diseño a medida y revisión de riesgos", "36 h"], ["Demo con vuestras facturas", "14 h"], ["Instalación de prueba (14–18 dic: correo, Excel, obras y pedidos)", "26 h"]]],
+  ["21–23 dic · prueba", [["Prueba con las facturas de fin de mes", "dentro de las 116 h"]]],
+  ["24 dic – 3 ene", [["El sistema sigue recogiendo facturas", "—"], ["Nosotros vigilamos que no falle", "—"]]],
+  ["Después · del 4 al 29 de enero · 90 h", [["Dejarlo todo montado, obra a obra", "26 h"], ["4 semanas de acompañamiento, respuesta en el día", "22 h"], ["Clases a cada uno, en su puesto", "12 h"], ["Mantenimiento y ajustes", "12 h"], ["Seguimiento y medición del antes y el después", "10 h"], ["Manual y entrega", "8 h"]]],
+  ["18–29 ene", [["Lo dejamos completo, con manual, y lo entregamos", "dentro de las 90 h"]]],
+];
+function tramo(j) {
+  document.querySelectorAll(".tramo").forEach((t, n) => t.classList.toggle("sel", n === j));
+  const [tit, filas] = TR[j];
+  desg.innerHTML = `<h3>${tit}</h3><ul>${filas.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join("")}</ul>`;
+}
+document.querySelectorAll(".tramo").forEach(t => t.addEventListener("click", () => tramo(+t.dataset.t)));
+tramo(0);
+
+/* Cierre: casillas */
+document.querySelectorAll(".chk li").forEach(li => li.addEventListener("click", () => li.classList.toggle("ok")));
+
+/* Vídeo */
+/* El vídeo se ve en una capa propia, fuera del 3D (Safari no reproduce bien vídeo dentro de capas giradas) */
+const enCine = () => cine.classList.contains("on");
+function abre() {
+  cine.classList.add("on"); fallo.hidden = true;
+  const r = video.play();
+  if (r && r.catch) r.catch(err => { fallo.hidden = false; fallo.textContent = "No arranca solo: pulsa el ▶ de abajo. (" + err.name + ")"; });
+}
+function cierra() { video.pause(); cine.classList.remove("on"); }
+function alterna() { video.paused ? video.play() : video.pause(); }
+video.addEventListener("error", () => { fallo.hidden = false; fallo.textContent = "Safari no encuentra el vídeo. Tiene que estar en la carpeta «Vídeo del sistema (10-dic)», junto a esta página."; });
+document.getElementById("cerrar").addEventListener("click", cierra);
+video.addEventListener("ended", () => { cierra(); video.currentTime = 0; ve(i + 1); });
+/* Cualquier clic en la lámina del vídeo lo abre (no depende de acertar al botón dentro del 3D) */
+document.addEventListener("click", e => {
+  if (enCine() || !lams[i].classList.contains("video")) return;
+  if (e.target.closest("#puntos, #notas")) return;
+  abre();
+});
+
+addEventListener("keydown", e => {
+  if (enCine()) {
+    if (e.key === "Escape") { e.preventDefault(); cierra(); }
+    else if (e.key === " ") { e.preventDefault(); alterna(); }
+    return;
+  }
+  if ((e.key === " " || e.key === "Enter") && lams[i].classList.contains("video")) { e.preventDefault(); abre(); return; }
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); ve(i + 1); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); ve(i - 1); }
+  else if (e.key === "Home") ve(0);
+  else if (e.key === "End") ve(lams.length - 1);
+  else if (e.key === "n" || e.key === "N") notas.classList.toggle("on");
+  else if (e.key === "f" || e.key === "F") { document.fullscreenElement ? document.exitFullscreen() : (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)?.call(document.documentElement); }
+});
+addEventListener("resize", ajusta);
+setTimeout(() => document.getElementById("ayuda").style.opacity = 0, 7000);
+
+ajusta();
+const desde = Math.max(1, Math.min(lams.length, parseInt(location.hash.slice(1), 10) || 1)) - 1;
+i = desde; mundo.style.transform = cam(i * PASO); pinta(); llega();
+</script>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js" } }
+</script>
+<script type="module">
+/* La obra en 3D: una maqueta blanca que sube una planta por lámina. Si no hay internet, no se carga y las láminas siguen igual. */
+import * as THREE from "three";
+
+const lienzo = document.getElementById("gl");
+const W = 1920, H = 1080;
+const PAPEL = 0xeef1f5, TINTA = 0x18202d, GRUA = 0xd99a1e;
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+
+const escena = new THREE.Scene();
+escena.background = new THREE.Color(PAPEL);
+escena.fog = new THREE.Fog(PAPEL, 55, 120);
+
+const camara = new THREE.PerspectiveCamera(30, W / H, 0.5, 300);
+camara.setViewOffset(W, H, -560, 60, W, H);   // la obra queda a la derecha, sin tapar el texto
+
+escena.add(new THREE.HemisphereLight(0xffffff, 0xdfe3ea, 1.5));
+const sol = new THREE.DirectionalLight(0xffffff, 2.4);
+sol.position.set(-16, 30, 18);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
+sol.shadow.bias = -0.0004;
+escena.add(sol);
+
+// Suelo con cuadrícula de plano
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: PAPEL, roughness: 1 }));
+suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; escena.add(suelo);
+const rejilla = new THREE.GridHelper(120, 60, 0xc9d0da, 0xdbe0e7);
+rejilla.position.y = 0.01; escena.add(rejilla);
+
+const mHorm = new THREE.MeshStandardMaterial({ color: 0xf7f8fa, roughness: .85 });
+const mPilar = new THREE.MeshStandardMaterial({ color: 0xe3e7ed, roughness: .9 });
+const mVidrio = new THREE.MeshStandardMaterial({ color: 0xbfd0e4, roughness: .25, metalness: 0, transparent: true, opacity: .55 });
+const mGrua = new THREE.MeshStandardMaterial({ color: GRUA, roughness: .6 });
+const mLinea = new THREE.LineBasicMaterial({ color: TINTA, transparent: true, opacity: .32 });
+
+function caja(w, h, d, m, x, y, z, borde = true) {
+  const g = new THREE.BoxGeometry(w, h, d);
+  const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true;
+  if (borde) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), mLinea));
+  return o;
+}
+
+// Edificio: 6 plantas de 10 × 6 m, con forjado, pilares y bandas de vidrio
+const PLANTAS = 6, ALTO = 3.2, AN = 10, FO = 6;
+const plantas = [];
+const base = caja(AN + 1.2, 0.6, FO + 1.2, mHorm, 0, 0.3, 0); escena.add(base);
+for (let k = 0; k < PLANTAS; k++) {
+  const g = new THREE.Group(); g.position.y = 0.6 + k * ALTO;
+  for (const x of [-AN / 2 + .3, -AN / 6, AN / 6, AN / 2 - .3]) for (const z of [-FO / 2 + .3, FO / 2 - .3])
+    g.add(caja(.35, ALTO - .3, .35, mPilar, x, (ALTO - .3) / 2, z));
+  g.add(caja(AN, .3, FO, mHorm, 0, ALTO - .15, 0));
+  if (k < PLANTAS - 1) {
+    g.add(caja(AN - .8, ALTO * .5, .08, mVidrio, 0, ALTO * .45, FO / 2 - .35, false));
+    g.add(caja(.08, ALTO * .5, FO - .8, mVidrio, AN / 2 - .35, ALTO * .45, 0, false));
+  }
+  escena.add(g); plantas.push(g);
+}
+
+// Grúa torre
+const grua = new THREE.Group(); grua.position.set(AN / 2 + 3.5, 0, -FO / 2 - 2);
+const ALTO_G = PLANTAS * ALTO + 8;
+grua.add(caja(.7, ALTO_G, .7, mGrua, 0, ALTO_G / 2, 0));
+const pluma = new THREE.Group(); pluma.position.y = ALTO_G;
+pluma.add(caja(20, .5, .5, mGrua, 6, .25, 0));
+pluma.add(caja(4, .9, .9, mPilar, -4.5, -.2, 0));
+const carro = new THREE.Group(); pluma.add(carro);
+const cable = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1, 6), new THREE.MeshBasicMaterial({ color: TINTA }));
+const gancho = caja(.6, .5, .6, mPilar, 0, 0, 0);
+carro.add(cable, gancho);
+grua.add(pluma); escena.add(grua);
+
+// Estado
+let objetivo = 0, avance = 0, azi = -.62, aziObj = -.62;
+const lee = d => { objetivo = (d.i + 1) / d.n * PLANTAS; aziObj = -.62 + d.i * .085; };
+if (window.__lam) lee(window.__lam);
+addEventListener("lamina", e => lee(e.detail));
+
+const reloj = new THREE.Timer(); reloj.connect(document);
+const centro = new THREE.Vector3(0, 10, 0);
+function dibuja() {
+  reloj.update(); const dt = Math.min(reloj.getDelta(), .05), t = reloj.getElapsed();
+  avance += (objetivo - avance) * (quieto ? 1 : 1 - Math.exp(-dt * 1.4));
+  azi += (aziObj - azi) * (1 - Math.exp(-dt * 1.8));
+  plantas.forEach((g, k) => {
+    const r = Math.min(1, Math.max(0, avance - k));
+    const q = 1 - Math.pow(1 - r, 3);
+    g.visible = r > .001; g.scale.set(1, Math.max(q, .001), 1);
+  });
+  // la grúa lleva la planta que se está levantando
+  const cima = 0.6 + Math.min(avance, PLANTAS) * ALTO;
+  pluma.rotation.y = Math.PI - .35 + (quieto ? 0 : Math.sin(t * .25) * .3);
+  carro.position.x = 9;
+  const largo = Math.max(1.5, ALTO_G - cima - 1);
+  cable.scale.y = largo; cable.position.y = -largo / 2; gancho.position.y = -largo - .3;
+  const m = window.__raton || { x: 0, y: 0 };
+  const a = azi + m.x * .08 + (quieto ? 0 : Math.sin(t * .05) * .04);
+  const radio = 64, el = .36 - m.y * .05;
+  camara.position.set(Math.sin(a) * Math.cos(el) * radio, Math.sin(el) * radio + 2, Math.cos(a) * Math.cos(el) * radio);
+  camara.lookAt(centro);
+  renderer.render(escena, camara);
+}
+renderer.setAnimationLoop(dibuja);
+</script>
+</body>
+</html>
